@@ -79,7 +79,7 @@ def main():
           f"{corr(back, dt_.bandpass(mid, dt, f1, f2)):.4f}")
 
     # 3a. STA/LTA
-    print("\n3a. STA/LTA (5 ms / 100 ms, ratio > 4 on more than 20% of channels within 0.1 s)")
+    print("\n3a. STA/LTA (5 ms / 100 ms, ratio > 4; channels held on for 0.1 s; trigger when 20% more channels are on than in the noise background)")
     R = dt_.sta_lta(Xp, dt, 0.005, 0.1)
     t_trig = dt_.coincidence(R, t, 4, 0.2, 0.25, 0.1)
     report_detections("STA/LTA", t_trig, ev, D)

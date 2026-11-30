@@ -173,13 +173,15 @@ def sta_lta(X, dt, sta, lta):
 
 def coincidence(R, t, thr, frac, min_sep, hold):
     """Fraction of channels with STA/LTA > thr (held 'on' for hold seconds)
-    exceeds frac; triggers closer than min_sep are merged."""
+    exceeds its noise background (median over the record) by more than frac;
+    triggers closer than min_sep are merged."""
     dt = t[1] - t[0]
     on_ch = (R > thr).astype(float)
     held = on_ch.copy()
     for s in range(1, int(round(hold / dt)) + 1):
         held[:, s:] = np.maximum(held[:, s:], on_ch[:, :-s])
-    on = held.mean(axis=0) > frac
+    f = held.mean(axis=0)
+    on = f - np.median(f) > frac
     rise = np.flatnonzero(on & ~np.concatenate([[False], on[:-1]]))
     trig = []
     for i in rise:

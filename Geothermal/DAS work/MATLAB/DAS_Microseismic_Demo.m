@@ -60,7 +60,7 @@ back = diff(Eps, 1, 2)/dt;  mid = 0.5*(Xp(:, 1:end-1) + Xp(:, 2:end));
 fprintf('   strain (time integral): d(strain)/dt reproduces the strain rate, correlation %.4f\n', c(back, DASTools.Bandpass(mid, dt, f1, f2)));
 
 %% 3a. Detection: STA/LTA with coincidence
-fprintf('\n3a. STA/LTA (5 ms / 100 ms, ratio > 4 on more than 20%% of channels within 0.1 s)\n');
+fprintf('\n3a. STA/LTA (5 ms / 100 ms, ratio > 4; channels held on for 0.1 s; trigger when 20%% more channels are on than in the noise background)\n');
 R = DASTools.STALTA(Xp, dt, 0.005, 0.1);
 tTrig = DASTools.Coincidence(R, t, 4, 0.2, 0.25, 0.1);
 ReportDetections('STA/LTA', tTrig, ev, D);

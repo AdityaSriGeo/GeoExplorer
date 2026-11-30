@@ -100,13 +100,17 @@ R = S./(L + eps);
 end
 
 function tTrig = Coincidence(R, t, thr, frac, minSep, hold)
-% Network trigger: the fraction of channels with STA/LTA > thr exceeds frac.
+% Network trigger: the fraction of channels with STA/LTA > thr exceeds its
+% noise background (median over the record) by more than frac.
 % A channel stays "on" for hold seconds after it triggers, because the
 % moveout along the fibre spreads one arrival over tens of milliseconds.
+% Noise alone keeps a sizeable fraction of channels "on" once they are
+% held, so the threshold is relative to that background, not absolute.
 % Triggers closer than minSep seconds are merged (P and S of one event).
 dt = t(2) - t(1);
 chOn = movmax(double(R > thr), [round(hold/dt), 0], 2);
-on = mean(chOn, 1) > frac;
+f = mean(chOn, 1);
+on = f - median(f) > frac;
 idx = find(on & ~[false, on(1:end-1)]);
 tTrig = [];
 for i = idx
